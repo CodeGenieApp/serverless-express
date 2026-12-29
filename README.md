@@ -145,7 +145,7 @@ The _out-binding_ parameter `"name": "$return"` is important for Serverless Expr
 ## 4.x
 
 1. Improved API - Simpler for end-user to use and configure.
-1. Promise resolution mode by default. Can specify `resolutionMode` to use `"CONTEXT"` or `"CALLBACK"`
+1. Promise resolution mode by default
 1. Additional event sources - API Gateway V1 (REST API), API Gateway V2 (HTTP API), ALB, Lambda@Edge, VPC Lattice
 1. Custom event source - If you have another event source you'd like to use that we don't natively support, check out the [DynamoDB Example](examples/custom-mapper-dynamodb)
 1. Implementation uses mock Request/Response objects instead of running a server listening on a local socket. Thanks to @dougmoscrop from https://github.com/dougmoscrop/serverless-http
@@ -182,17 +182,6 @@ ExpressApi:
   Properties:
     StageName: prod
     BinaryMediaTypes: ['image/*']
-```
-
-### resolutionMode (default: `'PROMISE'`)
-
-Lambda supports three methods to end the execution and return a result: context, callback, and promise. By default, serverless-express uses promise resolution, but you can specify 'CONTEXT' or 'CALLBACK' if you need to change this. If you specify 'CALLBACK', then `context.callbackWaitsForEmptyEventLoop = false` is also set for you.
-
-```js
-serverlessExpress({
-  app,
-  resolutionMode: 'CALLBACK'
-})
 ```
 
 ### respondWithErrors (default: `process.env.NODE_ENV === 'development'`)
@@ -359,6 +348,33 @@ app.get('/', (req, res) => {
 ```
 
 Call `getCurrentInvoke()` while handling a request. Each invocation only sees its own `event` and `context`, and outside of an invocation (e.g. at module load) it returns an empty object.
+
+## Testing your handler locally
+
+Serverless Express works out which service invoked it from the shape of the event, so an empty event (e.g. `sls invoke local` without data, or a warm-up ping) fails with `Unable to determine event source based on event.` This is the smallest event that works:
+
+```js
+const { handler } = require('./lambda')
+
+const response = await handler({
+  httpMethod: 'GET',
+  path: '/users',
+  headers: {},
+  requestContext: {}
+}, {})
+```
+
+The same JSON works with the [Lambda Runtime Interface Emulator](https://github.com/aws/aws-lambda-runtime-interface-emulator):
+
+```bash
+curl -XPOST "http://localhost:9000/2015-03-31/functions/function/invocations" -d '{"httpMethod":"GET","path":"/users","headers":{},"requestContext":{}}'
+```
+
+If your platform sends API Gateway style events without a `requestContext` (e.g. Netlify), name the event source explicitly: `serverlessExpress({ app, eventSourceName: 'AWS_API_GATEWAY_V1' })`.
+
+## TypeScript
+
+The type definitions use `@types/aws-lambda`. Install it alongside this package if you don't already have it: `npm install --save-dev @types/aws-lambda`.
 
 ## Why run Express in a Serverless environment
 
