@@ -49,7 +49,7 @@ function getRequestValuesFromEvent ({
   if (event.body) {
     body = getEventBody({ event })
     const { isBase64Encoded } = event
-    headers['content-length'] = Buffer.byteLength(body, isBase64Encoded ? 'base64' : 'utf8')
+    headers['content-length'] = String(Buffer.byteLength(body, isBase64Encoded ? 'base64' : 'utf8'))
   }
 
   const remoteAddress = (event && event.requestContext && event.requestContext.identity && event.requestContext.identity.sourceIp) || ''

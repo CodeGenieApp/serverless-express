@@ -151,7 +151,7 @@ test('getRequestResponse: with headers', async () => {
   expect(request.url).toEqual('/foo')
   expect(request.headers).toEqual({
     'x-foo': 'foo',
-    'content-length': Buffer.byteLength('Hello serverless!')
+    'content-length': String(Buffer.byteLength('Hello serverless!'))
   })
 })
 
@@ -164,7 +164,7 @@ test('getRequestResponse: without headers', async () => {
   expect(requestResponse.request.method).toEqual('GET')
   expect(requestResponse.request.url).toEqual('/foo')
   expect(requestResponse.request.headers).toEqual({
-    'content-length': Buffer.byteLength('Hello serverless!')
+    'content-length': String(Buffer.byteLength('Hello serverless!'))
   })
 })
 
