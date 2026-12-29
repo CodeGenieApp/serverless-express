@@ -34,7 +34,7 @@ installed.
    Certificate via Amazon Certificate Manager; create an API Gateway Domain Name
    record which maps the domain to the API and Stage; and create a Route53
    HostedZone and RecordSet with an A record pointing at the API Gateway Domain
-   Name's CloudFront Distribution.
+   Name's regional endpoint.
    1. During deployment you should receive an email at one of the registered
       email addresses for the domain. Approve the SSL Certificate by clicking
       the link in the email. The stack creation will pause while waiting for

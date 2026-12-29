@@ -44,20 +44,22 @@ Resources:
         - !Ref DomainName
 
   MyApiDomainName:
-    Type: 'AWS::ApiGateway::DomainName'
+    Type: 'AWS::ApiGatewayV2::DomainName'
     Condition: UseDomainName
     Properties:
-      CertificateArn: !Ref MyApiCertificate
       DomainName: !Ref DomainName
+      DomainNameConfigurations:
+        - CertificateArn: !Ref MyApiCertificate
+          EndpointType: REGIONAL
+          SecurityPolicy: TLS_1_2
 
-  MyApiBasePathMapping:
-    Type: 'AWS::ApiGateway::BasePathMapping'
+  MyApiMapping:
+    Type: 'AWS::ApiGatewayV2::ApiMapping'
     Condition: UseDomainName
     Properties:
-      RestApiId: !Ref ExpressApi
+      ApiId: !Ref ExpressApi
       DomainName: !Ref MyApiDomainName
-      BasePath: '(none)'
-      Stage: prod
+      Stage: !Ref ExpressApi.Stage
 
   Route53HostedZone:
     Type: AWS::Route53::HostedZone
@@ -75,8 +77,8 @@ Resources:
           Type: A
           AliasTarget:
             EvaluateTargetHealth: false
-            HostedZoneId: !GetAtt MyApiDomainName.DistributionHostedZoneId
-            DNSName: !GetAtt MyApiDomainName.DistributionDomainName
+            HostedZoneId: !GetAtt MyApiDomainName.RegionalHostedZoneId
+            DNSName: !GetAtt MyApiDomainName.RegionalDomainName
 
 Outputs:
   LambdaFunctionConsoleUrl:
