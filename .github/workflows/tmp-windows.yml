@@ -1,0 +1,35 @@
+name: Temporary Windows check
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: cmd
+        working-directory: examples/basic-starter-api-gateway-v2-typescript
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.x
+      - run: npm install
+      - name: Build with the new postbuild (PATH limited so Git's cp is not found)
+        run: |
+          set "PATH=C:\Windows\System32;C:\Windows"
+          for /f "delims=" %%i in ('dir /b /s "C:\hostedtoolcache\windows\node\npm.cmd"') do set "NPMDIR=%%~dpi"
+          set "PATH=%NPMDIR%;%PATH%"
+          where cp && exit /b 1
+          call npm run build || exit /b 1
+          dir /s /b dist
+          if not exist dist\views\index.ejs exit /b 1
+          if not exist dist\package.json exit /b 1
+          if not exist dist\package-lock.json exit /b 1
+          if not exist dist\code-genie-logo.png exit /b 1
+      - name: Old postbuild should fail the same way as the issue
+        run: |
+          set "PATH=C:\Windows\System32;C:\Windows"
+          cp -R src/views dist/ && exit /b 1
+          exit /b 0
