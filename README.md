@@ -188,6 +188,27 @@ ExpressApi:
 
 Set this to true to have serverless-express include the error stack trace in the event of an unhandled exception. This is especially useful during development. By default, this is enabled when `NODE_ENV === 'development'` so that the stack trace isn't returned in production.
 
+### useFullPath (default: `false`)
+
+This applies to API Gateway REST APIs (payload format 1.0). By default, when a request matches a `{proxy+}` resource, your app only receives the part of the path matched by `{proxy+}`. Set `useFullPath` to `true` to receive the full path, including any parent resources and trailing slash.
+
+```js
+serverlessExpress({
+  app,
+  useFullPath: true
+})
+```
+
+| API Gateway resource | Request | Default | `useFullPath: true` |
+| --- | --- | --- | --- |
+| `/{proxy+}` | `/users/1` | `/users/1` | `/users/1` |
+| `/{proxy+}` | `/users/` | `/users` | `/users/` |
+| `/users/{proxy+}` | `/users/1` | `/1` | `/users/1` |
+
+If you use a custom domain with a base path mapping, the base path isn't included in either case. For example, with the base path `api`, a request to `/api/users/1` reaches your app as `/users/1` when `useFullPath` is `true`.
+
+We plan to make this the default in the next major version.
+
 ## Advanced API
 
 ### eventSource

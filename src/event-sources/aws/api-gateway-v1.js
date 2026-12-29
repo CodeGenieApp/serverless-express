@@ -1,6 +1,10 @@
-const { getRequestValuesFromEvent, getMultiValueHeaders } = require('../utils')
+const { getRequestValuesFromEvent, getFullPathWithQueryStringParams, getMultiValueHeaders } = require('../utils')
 
-const getRequestValuesFromApiGatewayEvent = ({ event }) => getRequestValuesFromEvent({ event })
+function getRequestValuesFromApiGatewayEvent ({ event, useFullPath = false }) {
+  if (!useFullPath) return getRequestValuesFromEvent({ event })
+
+  return getRequestValuesFromEvent({ event, path: getFullPathWithQueryStringParams({ event }) })
+}
 
 function getResponseToApiGateway ({
   statusCode,
