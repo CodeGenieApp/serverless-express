@@ -196,13 +196,14 @@ async function streamResponseFromNodeServer ({
   eventSourceName,
   eventSource,
   eventSourceRoutes,
+  useFullPath,
   respondWithErrors,
   log
 }) {
   let response
 
   try {
-    const requestValues = eventSource.getRequest({ event, context, log })
+    const requestValues = eventSource.getRequest({ event, context, log, useFullPath })
 
     if (!requestValues.path && eventSourceRoutes[eventSourceName]) {
       requestValues.path = eventSourceRoutes[eventSourceName]

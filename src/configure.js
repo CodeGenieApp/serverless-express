@@ -65,6 +65,7 @@ function configure ({
         eventSourceName,
         eventSource,
         eventSourceRoutes,
+        useFullPath,
         respondWithErrors,
         log
       }))

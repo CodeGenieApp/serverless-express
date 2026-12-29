@@ -220,6 +220,19 @@ describe.each([
     expect(JSON.parse(parse(responseStream).body)).toBe('/users')
   })
 
+  test('supports useFullPath', async () => {
+    instance = serverlessExpress({ app, useFullPath: true, logSettings: { level: 'none' } })
+    app.get('/foo/users', (req, res) => { res.send(req.url) })
+    await request({
+      eventSourceName: 'AWS_API_GATEWAY_V1',
+      path: '/foo/users',
+      resource: '/foo/{proxy+}',
+      pathParameters: { proxy: 'users' },
+      multiValueQueryStringParameters: { a: ['1'] }
+    })
+    expect(parse(responseStream).body.toString()).toMatch(/^\/foo\/users\?/)
+  })
+
   test('event sources without streaming support get the whole response', async () => {
     app.get('/users', (req, res) => { res.json({ ok: true }) })
     await request({ eventSourceName: 'AWS_ALB' })
