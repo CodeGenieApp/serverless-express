@@ -162,8 +162,10 @@ async function forwardRequestToNodeServer ({
   log.debug('SERVERLESS_EXPRESS:FORWARD_REQUEST_TO_NODE_SERVER:REQUEST_VALUES', { requestValues })
   const { request, response } = await getRequestResponse(requestValues)
   await framework.sendRequest({ app, request, response })
-  markHttpRequestAsCompleted(request)
+  // The app may still be reading the request (e.g. a body parser running after an async middleware),
+  // so it can't be marked as completed until the response has ended.
   await waitForStreamComplete(response)
+  markHttpRequestAsCompleted(request)
   log.debug('SERVERLESS_EXPRESS:FORWARD_REQUEST_TO_NODE_SERVER:RESPONSE', { response })
   forwardResponse({
     binarySettings,

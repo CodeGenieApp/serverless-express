@@ -17,7 +17,7 @@ function getRequestValuesFromHttpFunctionEvent ({ event }) {
 
   const body = context.rawBody
   if (body) {
-    headers['content-length'] = Buffer.byteLength(body, 'utf8')
+    headers['content-length'] = String(Buffer.byteLength(body, 'utf8'))
   }
 
   return {

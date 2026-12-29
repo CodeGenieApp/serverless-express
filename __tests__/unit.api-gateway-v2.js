@@ -14,6 +14,18 @@ test('request has correct headers', () => {
   )
 })
 
+// see https://github.com/CodeGenieApp/serverless-express/issues/612
+test('empty rawPath is treated as the root path', () => {
+  const event = { ...testUtils.samHttpApiEvent, rawPath: '' }
+  expect(apiGatewayEventSource.getRequest({ event }).path).toEqual('/')
+})
+
+// see https://github.com/CodeGenieApp/serverless-express/issues/685
+test('content-length is a string', () => {
+  const event = { ...testUtils.samHttpApiEvent, body: 'hello' }
+  expect(apiGatewayEventSource.getRequest({ event }).headers['content-length']).toBe('5')
+})
+
 function getReq () {
   const event = testUtils.samHttpApiEvent
   const request = apiGatewayEventSource.getRequest({ event })
