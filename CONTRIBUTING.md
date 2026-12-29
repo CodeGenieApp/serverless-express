@@ -44,7 +44,7 @@ Please refer to our [Code of Conduct](CODE_OF_CONDUCT.md)
 
 ## Security issue notifications
 
-If you discover a potential security issue in this project we ask that you notify us directly - brett@codegenie.codes. Please do **not** create a public github issue.
+If you discover a potential security issue in this project, please report it privately by following our [security policy](SECURITY.md). Please do **not** create a public GitHub issue.
 
 ## Licensing
 
