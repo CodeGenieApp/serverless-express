@@ -51,6 +51,14 @@
       "examples/lambda-function-url"
     ]
   },
+  "peerDependencies": {
+    "@types/aws-lambda": "*"
+  },
+  "peerDependenciesMeta": {
+    "@types/aws-lambda": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@commitlint/config-conventional": "^18.4.3",
     "@ryansonshine/commitizen": "^4.2.8",
@@ -74,6 +82,7 @@
     "eslint-plugin-node": "^11.1.0",
     "eslint-plugin-promise": "^6.1.1",
     "express": "^5.0.1",
+    "express-v4": "npm:express@^4.21.2",
     "husky": "^8.0.0",
     "jest": "^29.7.0",
     "lint-staged": "^12.5.0",

@@ -18,10 +18,19 @@ function getContentType ({ headers }) {
   return contentTypeHeader.split(';')[0]
 }
 
+function getContentTypeRegex (contentType) {
+  const pattern = contentType
+    // `+` is a literal in structured suffixes such as `image/svg+xml` and `application/*+json`
+    .replace(/(?<=[\w*])\+/g, '\\+')
+    .replace(/\*/g, '.*')
+
+  return new RegExp(`^${pattern}$`)
+}
+
 function isContentTypeBinary ({ headers, binaryContentTypes }) {
   if (!binaryContentTypes || !Array.isArray(binaryContentTypes)) return false
 
-  const binaryContentTypesRegexes = binaryContentTypes.map(binaryContentType => new RegExp(`^${binaryContentType.replace(/\*/g, '.*')}$`))
+  const binaryContentTypesRegexes = binaryContentTypes.map(getContentTypeRegex)
   const contentType = getContentType({ headers })
 
   if (!contentType) return false

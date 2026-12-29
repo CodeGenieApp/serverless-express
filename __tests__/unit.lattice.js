@@ -12,7 +12,7 @@ test('request is correct', () => {
   expect(req.path).toEqual('/test-path?key=value')
   expect(req.headers).toEqual({
     'x-custom-header': 'test-header',
-    'content-length': 15
+    'content-length': '15'
   })
   expect(Buffer.isBuffer(req.body)).toEqual(true)
 })
