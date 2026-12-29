@@ -103,6 +103,40 @@ function handler (event, context) {
 exports.handler = handler
 ```
 
+### Response streaming
+
+By default, the whole response is buffered before it's returned, which limits it to 6 MB. With [Lambda response streaming](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html) the client receives data as soon as your application writes it, and responses can be up to 200 MB. This is useful for large downloads, server-sent events, and server-side rendering.
+
+Wrap the handler in `awslambda.streamifyResponse` (a global provided by the Lambda Node.js runtime), and pass the response stream as the third argument:
+
+```js
+// lambda.js
+const serverlessExpress = require('@codegenie/serverless-express')
+const app = require('./app')
+const serverlessExpressInstance = serverlessExpress({ app })
+
+exports.handler = awslambda.streamifyResponse(
+  async (event, responseStream, context) => {
+    await serverlessExpressInstance(event, context, responseStream)
+  }
+)
+```
+
+Your application doesn't need to change: anything it sends with `res.write()`, `stream.pipe(res)`, `res.json()`, etc. is streamed.
+
+Streaming also has to be enabled on the service that invokes the function:
+
+- **Lambda function URL**: set `InvokeMode: RESPONSE_STREAM`.
+- **API Gateway REST API**: [set the integration's response transfer mode to `STREAM`](https://docs.aws.amazon.com/apigateway/latest/developerguide/response-streaming-lambda-configure.html).
+
+Things to know:
+
+- The handler and the invoking service have to agree. A streaming handler behind a service that isn't set to stream, or an API Gateway HTTP API (which can only buffer), returns a malformed response.
+- Other event sources (e.g. ALB, SQS) don't support streaming. They're still handled as usual, so one function can serve both.
+- If your application fails after it started responding, the status code can't be changed anymore. The invocation fails and the client receives an incomplete response.
+- `binarySettings` isn't used for streamed responses, because binary data is sent as is.
+- `awslambda` doesn't exist outside of Lambda, so export the Express app or the instance separately for local use and tests.
+
 ## Azure
 
 ### Async Azure Function v3/v4 handler wrapper

@@ -1,9 +1,17 @@
 const util = require('util')
 const ServerlessRequest = require('./request')
 const ServerlessResponse = require('./response')
+const StreamingResponse = require('./streaming-response')
 const { getEventSource } = require('./event-sources')
 const Response = require('./response')
 const isBinary = require('./is-binary')
+
+// Other event sources don't support response streaming
+const STREAMING_EVENT_SOURCE_NAMES = ['AWS_API_GATEWAY_V1', 'AWS_API_GATEWAY_V2']
+
+function isStreamingEventSource ({ eventSourceName }) {
+  return STREAMING_EVENT_SOURCE_NAMES.includes(eventSourceName)
+}
 
 function forwardResponse ({
   binarySettings,
@@ -178,7 +186,80 @@ async function forwardRequestToNodeServer ({
   return response
 }
 
+async function streamResponseFromNodeServer ({
+  app,
+  framework,
+  event,
+  context,
+  responseStream,
+  eventSourceName,
+  eventSource,
+  eventSourceRoutes,
+  respondWithErrors,
+  log
+}) {
+  let response
+
+  try {
+    const requestValues = eventSource.getRequest({ event, context, log })
+
+    if (!requestValues.path && eventSourceRoutes[eventSourceName]) {
+      requestValues.path = eventSourceRoutes[eventSourceName]
+    }
+
+    log.debug('SERVERLESS_EXPRESS:STREAM_RESPONSE_FROM_NODE_SERVER:REQUEST_VALUES', { requestValues })
+    const { path, ...otherRequestValues } = requestValues
+    const request = new ServerlessRequest({ ...otherRequestValues, url: path })
+    response = new StreamingResponse({
+      request,
+      responseStream,
+      getEventSourceResponse: ({ statusCode, headers }) => eventSource.getResponse({
+        event,
+        statusCode,
+        body: '',
+        headers,
+        isBase64Encoded: false,
+        response
+      })
+    })
+    await Promise.all([framework.sendRequest({ app, request, response }), response.sent])
+    markHttpRequestAsCompleted(request)
+  } catch (error) {
+    log.error('SERVERLESS_EXPRESS:STREAM_RESPONSE_FROM_NODE_SERVER_ERROR', error)
+
+    const isHeadSent = response?.socket?.isHeadSent
+    // Ignore anything the app sends from here on
+    response?.destroy()
+
+    // It's too late to change the status code, so let Lambda report that the response is incomplete
+    if (isHeadSent) throw error
+
+    StreamingResponse.writePrelude({
+      responseStream,
+      eventSourceResponse: eventSource.getResponse({
+        event,
+        statusCode: 500,
+        body: '',
+        headers: {},
+        isBase64Encoded: false
+      })
+    })
+    await endResponseStream({ responseStream, body: respondWithErrors ? error.stack : '' })
+  }
+}
+
+function endResponseStream ({ responseStream, body }) {
+  return new Promise((resolve, reject) => {
+    responseStream.on('error', reject)
+    if (body) responseStream.write(body)
+    responseStream.end(resolve)
+  })
+}
+
 module.exports = {
+  isStreamingEventSource,
+  streamResponseFromNodeServer,
+  endResponseStream,
   forwardResponse,
   respondToEventSourceWithError,
   forwardRequestToNodeServer,

@@ -5,7 +5,13 @@ const { getEventSource } = require('./event-sources')
 const { getEventSourceNameBasedOnEvent } = require('./event-sources/utils')
 const { getFramework } = require('./frameworks')
 const makeResolver = require('./make-resolver')
-const { forwardRequestToNodeServer, respondToEventSourceWithError } = require('./transport')
+const {
+  endResponseStream,
+  forwardRequestToNodeServer,
+  isStreamingEventSource,
+  respondToEventSourceWithError,
+  streamResponseFromNodeServer
+} = require('./transport')
 const { DEFAULT_BINARY_ENCODINGS, DEFAULT_BINARY_CONTENT_TYPES } = require('./constants')
 
 function getDefaultBinarySettings () {
@@ -31,6 +37,7 @@ function configure ({
     framework = configureFramework,
     event = {},
     context = {},
+    responseStream,
     eventSourceName = configureEventSourceName || getEventSourceNameBasedOnEvent({ event }),
     binarySettings = configureBinarySettings || getDefaultBinarySettings(),
     eventSource = configureEventFns || getEventSource({ eventSourceName }),
@@ -46,7 +53,22 @@ function configure ({
       respondWithErrors
     }))
 
-    return runWithCurrentInvoke({ event, context }, () => new Promise((resolve, reject) => {
+    if (responseStream && isStreamingEventSource({ eventSourceName })) {
+      return runWithCurrentInvoke({ event, context }, () => streamResponseFromNodeServer({
+        app,
+        framework,
+        event,
+        context,
+        responseStream,
+        eventSourceName,
+        eventSource,
+        eventSourceRoutes,
+        respondWithErrors,
+        log
+      }))
+    }
+
+    const responsePromise = runWithCurrentInvoke({ event, context }, () => new Promise((resolve, reject) => {
       const promise = {
         resolve,
         reject
@@ -83,12 +105,24 @@ function configure ({
         handleError(error)
       }
     }))
+
+    if (!responseStream) return responsePromise
+
+    // The event source needs the whole response at once, so stream what the function would otherwise have returned
+    return responsePromise.then((response = null) => {
+      responseStream.setContentType?.('application/json')
+      return endResponseStream({ responseStream, body: JSON.stringify(response) })
+    })
   }
 
-  async function handler (event, context) {
+  // NOTE: `responseStream` has a default value to keep `handler.length` at 2. The Node.js 24 Lambda runtime rejects
+  // handlers with 3 parameters, because it takes the third one for a callback.
+  async function handler (event, context, responseStream = null) {
     return proxy({
       event,
-      context
+      context,
+      // Older Lambda runtimes pass a callback as the third argument
+      responseStream: typeof responseStream?.write === 'function' ? responseStream : null
     })
   }
 
