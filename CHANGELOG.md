@@ -1,3 +1,11 @@
+## [4.17.2](https://github.com/CodeGenieApp/serverless-express/compare/v4.17.1...v4.17.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* response.write() to return a bool (resolves [#683](https://github.com/CodeGenieApp/serverless-express/issues/683)) ([#702](https://github.com/CodeGenieApp/serverless-express/issues/702)) ([d9be538](https://github.com/CodeGenieApp/serverless-express/commit/d9be5382fe17c6778c952d162681ad95f17faa34))
+* scope getCurrentInvoke to the active invocation ([#722](https://github.com/CodeGenieApp/serverless-express/issues/722)) ([3a45512](https://github.com/CodeGenieApp/serverless-express/commit/3a45512dbd00f13e7ee2e4122892c955d70fac1c))
+
 ## [4.17.1](https://github.com/CodeGenieApp/serverless-express/compare/v4.17.0...v4.17.1) (2025-12-07)
 
 
