@@ -1,3 +1,10 @@
+## [5.0.1](https://github.com/CodeGenieApp/serverless-express/compare/v5.0.0...v5.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* scope getCurrentInvoke to the active invocation ([#721](https://github.com/CodeGenieApp/serverless-express/issues/721)) ([c6b1559](https://github.com/CodeGenieApp/serverless-express/commit/c6b1559b3a8ccc269b3a5a1558f69825722e19a2))
+
 # [5.0.0](https://github.com/CodeGenieApp/serverless-express/compare/v4.17.1...v5.0.0) (2026-04-16)
 
 
