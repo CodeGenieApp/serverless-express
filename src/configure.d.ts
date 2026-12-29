@@ -20,8 +20,12 @@ interface LogSettings {
   level: string;
 }
 
+interface KoaApp {
+  callback: () => (req: any, res: any) => any;
+}
+
 interface ConfigureParams {
-  app: RequestListener;
+  app: RequestListener | KoaApp;
   logSettings?: LogSettings;
   log?: Logger;
   framework?: Framework;

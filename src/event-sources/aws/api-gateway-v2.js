@@ -10,7 +10,8 @@ function getRequestValuesFromApiGatewayEvent ({ event }) {
     cookies
   } = event
   const method = requestContext.http.method
-  const requestPathOrRawPath = requestPath || rawPath
+  // NOTE: `rawPath` is empty when a custom domain's base path is requested without a trailing slash
+  const requestPathOrRawPath = requestPath || rawPath || '/'
   const basePath = '' // TODO: Test with custom domain
   const stripBasePathRegex = new RegExp(`^${basePath}`)
   const path = url.format({
@@ -33,7 +34,7 @@ function getRequestValuesFromApiGatewayEvent ({ event }) {
   if (event.body) {
     body = getEventBody({ event })
     const isBase64Encoded = event.isBase64Encoded
-    headers['content-length'] = Buffer.byteLength(body, isBase64Encoded ? 'base64' : 'utf8')
+    headers['content-length'] = String(Buffer.byteLength(body, isBase64Encoded ? 'base64' : 'utf8'))
   }
 
   return {
