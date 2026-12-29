@@ -1,3 +1,10 @@
+# [5.2.0](https://github.com/CodeGenieApp/serverless-express/compare/v5.1.0...v5.2.0) (2026-12-29)
+
+
+### Features
+
+* support AWS Lambda response streaming ([#728](https://github.com/CodeGenieApp/serverless-express/issues/728)) ([7572725](https://github.com/CodeGenieApp/serverless-express/commit/7572725f576666415c11990f9670b113ff8a54d4)), closes [#715](https://github.com/CodeGenieApp/serverless-express/issues/715)
+
 # [5.1.0](https://github.com/CodeGenieApp/serverless-express/compare/v5.0.2...v5.1.0) (2026-12-29)
 
 
