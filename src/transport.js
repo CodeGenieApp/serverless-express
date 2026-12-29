@@ -151,9 +151,10 @@ async function forwardRequestToNodeServer ({
   binarySettings,
   eventSource = getEventSource({ eventSourceName }),
   eventSourceRoutes,
+  useFullPath,
   log
 }) {
-  const requestValues = eventSource.getRequest({ event, context, log })
+  const requestValues = eventSource.getRequest({ event, context, log, useFullPath })
 
   if (!requestValues.path && eventSourceRoutes[eventSourceName]) {
     requestValues.path = eventSourceRoutes[eventSourceName]

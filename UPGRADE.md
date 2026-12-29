@@ -53,6 +53,8 @@ The following deprecated methods have been removed:
 
 v5.x includes a fix for nested routes and custom domains. If you use API Gateway with a custom domain and base path mapping, routes should now work correctly.
 
+If your API has a nested `{proxy+}` resource such as `/users/{proxy+}`, your app receives the path without the `/users` prefix. Set [`useFullPath: true`](README.md#usefullpath-default-false) to receive the full path.
+
 ## From 3.x to 4.x
 
 ### Lambda Handler
