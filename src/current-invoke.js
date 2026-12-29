@@ -1,15 +1,18 @@
-const currentInvoke = {}
+const { AsyncLocalStorage } = require('async_hooks')
+
+// Several invocations can be in flight in the same process (e.g. Azure Functions), so each one
+// gets its own store rather than sharing module-level state.
+const currentInvokeStorage = new AsyncLocalStorage()
 
 function getCurrentInvoke () {
-  return currentInvoke
+  return currentInvokeStorage.getStore() || {}
 }
 
-function setCurrentInvoke ({ event, context }) {
-  currentInvoke.event = event
-  currentInvoke.context = context
+function runWithCurrentInvoke ({ event, context }, callback) {
+  return currentInvokeStorage.run({ event, context }, callback)
 }
 
 module.exports = {
   getCurrentInvoke,
-  setCurrentInvoke
+  runWithCurrentInvoke
 }
