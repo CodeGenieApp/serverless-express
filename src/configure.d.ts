@@ -35,6 +35,11 @@ interface ConfigureParams {
   eventSource?: EventSource;
   eventSourceRoutes?: { [key in EventSources]?: string };
   respondWithErrors?: boolean;
+  /**
+   * API Gateway REST APIs (v1) only. Pass the full request path to your app, instead of only the part matched by
+   * `{proxy+}`. A custom domain's base path is still removed. Defaults to `false`.
+   */
+  useFullPath?: boolean;
 }
 
 export interface ConfigureResult<TEvent = any, TResult = any> {

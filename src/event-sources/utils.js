@@ -23,6 +23,20 @@ function getPathWithQueryStringParams ({
   })
 }
 
+// NOTE: Unlike `getPathWithQueryStringParams`, this keeps the resource prefix (e.g. `/foo` in `/foo/{proxy+}`)
+// and only removes a custom domain's base path, so routes match whichever domain is used.
+function getFullPathWithQueryStringParams ({ event }) {
+  const basePathMatched = event.requestContext?.customDomain?.basePathMatched
+  const basePath = `/${basePathMatched}`
+  const hasBasePath = basePathMatched && (event.path === basePath || event.path.startsWith(`${basePath}/`))
+
+  return getPathWithQueryStringParams({
+    event,
+    path: hasBasePath ? event.path.slice(basePath.length) : event.path,
+    stripBasePath: ''
+  })
+}
+
 function getEventBody ({
   event,
   body = event.body,
@@ -178,6 +192,7 @@ const parseCookie = (str) =>
 
 module.exports = {
   getPathWithQueryStringParams,
+  getFullPathWithQueryStringParams,
   getRequestValuesFromEvent,
   getMultiValueHeaders,
   getEventSourceNameBasedOnEvent,
