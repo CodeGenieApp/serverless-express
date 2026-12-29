@@ -358,6 +358,8 @@ app.get('/', (req, res) => {
 })
 ```
 
+Call `getCurrentInvoke()` while handling a request. Each invocation only sees its own `event` and `context`, and outside of an invocation (e.g. at module load) it returns an empty object.
+
 ## Why run Express in a Serverless environment
 
 - Only pay for what you use

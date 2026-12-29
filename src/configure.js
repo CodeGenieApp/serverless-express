@@ -1,6 +1,6 @@
 const util = require('util')
 const logger = require('./logger')
-const { setCurrentInvoke } = require('./current-invoke')
+const { runWithCurrentInvoke } = require('./current-invoke')
 const { getEventSource } = require('./event-sources')
 const { getEventSourceNameBasedOnEvent } = require('./event-sources/utils')
 const { getFramework } = require('./frameworks')
@@ -46,8 +46,7 @@ function configure ({
       respondWithErrors
     }))
 
-    setCurrentInvoke({ event, context })
-    return new Promise((resolve, reject) => {
+    return runWithCurrentInvoke({ event, context }, () => new Promise((resolve, reject) => {
       const promise = {
         resolve,
         reject
@@ -83,7 +82,7 @@ function configure ({
       } catch (error) {
         handleError(error)
       }
-    })
+    }))
   }
 
   async function handler (event, context) {
