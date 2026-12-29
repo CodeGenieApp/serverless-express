@@ -1,3 +1,10 @@
+## [4.17.3](https://github.com/CodeGenieApp/serverless-express/compare/v4.17.2...v4.17.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* Express 4 404s, async middleware bodies and other reported bugs (4.x) ([#725](https://github.com/CodeGenieApp/serverless-express/issues/725)) ([4c05f77](https://github.com/CodeGenieApp/serverless-express/commit/4c05f7785a8f5e5ec02bcabe688c50a52503aec2)), closes [#698](https://github.com/CodeGenieApp/serverless-express/issues/698) [#693](https://github.com/CodeGenieApp/serverless-express/issues/693) [#685](https://github.com/CodeGenieApp/serverless-express/issues/685) [#479](https://github.com/CodeGenieApp/serverless-express/issues/479) [#612](https://github.com/CodeGenieApp/serverless-express/issues/612) [#663](https://github.com/CodeGenieApp/serverless-express/issues/663) [#527](https://github.com/CodeGenieApp/serverless-express/issues/527) [#475](https://github.com/CodeGenieApp/serverless-express/issues/475) [#487](https://github.com/CodeGenieApp/serverless-express/issues/487) [#621](https://github.com/CodeGenieApp/serverless-express/issues/621) [#374](https://github.com/CodeGenieApp/serverless-express/issues/374)
+
 ## [4.17.2](https://github.com/CodeGenieApp/serverless-express/compare/v4.17.1...v4.17.2) (2026-12-29)
 
 
