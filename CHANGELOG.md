@@ -1,3 +1,10 @@
+# [5.1.0](https://github.com/CodeGenieApp/serverless-express/compare/v5.0.2...v5.1.0) (2026-12-29)
+
+
+### Features
+
+* add useFullPath option for nested API Gateway paths ([#727](https://github.com/CodeGenieApp/serverless-express/issues/727)) ([e8f8303](https://github.com/CodeGenieApp/serverless-express/commit/e8f8303014a9ce896a48b7cfd20b7627ac210755)), closes [#648](https://github.com/CodeGenieApp/serverless-express/issues/648)
+
 ## [5.0.2](https://github.com/CodeGenieApp/serverless-express/compare/v5.0.1...v5.0.2) (2026-12-29)
 
 
